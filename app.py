@@ -78,7 +78,10 @@ def index():
     if not pdf or not pdf.filename.lower().endswith(".pdf"):
         return render_template("index.html", cards=None, error="Please choose a PDF file.")
 
-    count = max(5, min(int(request.form.get("count", 15)), 50))
+    try:
+        count = max(5, min(int(request.form.get("count", 15)), 50))
+    except ValueError:
+        count = 15
     try:
         cards = make_cards(pdf.read(), count)
     except anthropic.AuthenticationError:
@@ -96,6 +99,11 @@ def index():
     else:
         return render_template("index.html", cards=cards, title=pdf.filename, error=None)
     return render_template("index.html", cards=None, error=error)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
 
 
 if __name__ == "__main__":
