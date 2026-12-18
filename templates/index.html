@@ -4,31 +4,43 @@
 {% if cards %}
   <section class="deck" aria-labelledby="deck-title">
     <h1 id="deck-title">{{ title }}</h1>
-    <p class="hint">{{ cards | length }} cards written by {{ made_by }}</p>
+    <p class="hint">{{ cards | length }} questions written by {{ made_by }}</p>
+    <p id="score" class="score">Score: 0 / 0</p>
 
-    <article id="card" class="card" tabindex="0" aria-live="polite">
-      <p class="label" id="card-label">Question</p>
+    <article class="card">
+      <p class="label">Question <span id="position"></span></p>
       <p id="card-text"></p>
     </article>
 
+    <div id="options" class="options" role="group" aria-label="Possible answers"></div>
+    <p id="feedback" class="feedback" aria-live="polite" hidden></p>
+
     <div class="controls">
       <button id="prev" class="secondary" type="button">Previous</button>
-      <span id="position"></span>
-      <button id="next" class="secondary" type="button">Next</button>
+      <button id="next" type="button">Next</button>
     </div>
+
+    <section id="summary" class="summary" hidden aria-live="polite">
+      <h2 id="summary-title"></h2>
+      <p id="summary-text"></p>
+      <div class="controls">
+        <button id="retry-missed" type="button">Practise the ones I missed</button>
+        <button id="restart" class="secondary" type="button">Start again</button>
+      </div>
+    </section>
+
     <div class="controls">
-      <button id="flip" type="button">Flip card</button>
       <button id="shuffle" class="secondary" type="button">Shuffle</button>
+      <a href="{{ url_for('index') }}">Upload another PDF</a>
     </div>
-    <p class="hint">Tip: press Space to flip and the arrow keys to move.</p>
-    <p><a href="{{ url_for('index') }}">Upload another PDF</a></p>
+    <p class="hint">Tip: press 1 to 4 to choose an answer and the arrow keys to move.</p>
   </section>
   <script id="cards-data" type="application/json">{{ cards | tojson }}</script>
 
 {% else %}
   <section class="intro">
     <h1>Turn your course notes into flashcards</h1>
-    <p>Upload a lecture PDF and get question-and-answer cards to revise with.</p>
+    <p>Upload a lecture PDF and get multiple-choice questions to test yourself with.</p>
   </section>
 
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}

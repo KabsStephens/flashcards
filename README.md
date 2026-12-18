@@ -1,13 +1,13 @@
 # Study flashcards
 
-A small website for university students: upload a lecture PDF and an AI writes question-and-answer flashcards to revise with. It works with **Claude, OpenAI or Gemini**: visitors pick one and paste their own API key.
+A small website for university students: upload a lecture PDF and an AI writes multiple-choice questions to test yourself with. It works with **Claude, OpenAI or Gemini**: visitors pick one and paste their own API key.
 
 **Live site:** _add your Render link here_
 
 ## Features
 
 - Two pages, "Make cards" and "How it works", with a shared navigation bar
-- Flashcards you can flip, move through with Previous/Next or the arrow keys, and shuffle
+- Multiple-choice study mode: pick an answer, see if it's right with an explanation, keep score, then practise only the questions you missed
 - Choice of AI (Claude, OpenAI or Gemini), remembered in your browser; API keys are never saved
 - Dark/light theme, remembered in your browser
 - Upload form that checks the file before sending it

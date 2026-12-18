@@ -9,6 +9,10 @@
   --secondary: #e3e7ee;
   --error-bg: #ffe5e5;
   --error-ink: #8a1010;
+  --good-bg: #e3f6e8;
+  --good: #1a7f37;
+  --bad-bg: #ffe9e7;
+  --bad: #c62828;
 }
 
 :root[data-theme="dark"] {
@@ -22,6 +26,10 @@
   --secondary: #2c303b;
   --error-bg: #4a1a1a;
   --error-ink: #ffc9c9;
+  --good-bg: #16331f;
+  --good: #57d17a;
+  --bad-bg: #3d1717;
+  --bad: #ff7b72;
 }
 
 * { box-sizing: border-box; }
@@ -113,25 +121,58 @@ input, select { font: inherit; font-size: 16px; padding: 8px; color: var(--ink);
 .error { background: var(--error-bg); color: var(--error-ink); padding: 12px; border-radius: 8px; }
 .hint { color: var(--muted); font-size: 15px; }
 
-/* Flashcards */
+/* Study mode */
+.score { font-weight: 600; margin: 0; }
+
 .card {
-  min-height: 260px;
-  margin: 20px 0 0;
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  font-size: 21px;
+  margin: 16px 0;
+  padding: 28px;
   background: var(--surface);
   border-radius: 16px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, .1);
-  cursor: pointer;
+  font-size: 21px;
 }
-
-.card.answer { background: var(--answer); }
 .card p { margin: 0; }
-.card .label { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+.card .label { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+
+.options { display: grid; gap: 10px; }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--secondary);
+}
+.option:hover:not(:disabled) { border-color: var(--accent); }
+.option:disabled { cursor: default; opacity: 1; }
+.option .letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--secondary);
+  font-weight: 700;
+  font-size: 14px;
+}
+.option.correct { border-color: var(--good); background: var(--good-bg); }
+.option.correct .letter { background: var(--good); color: var(--surface); }
+.option.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.option.wrong .letter { background: var(--bad); color: var(--surface); }
+
+.feedback { margin: 14px 0 0; padding: 12px 14px; border-radius: 8px; }
+.feedback.good { background: var(--good-bg); color: var(--ink); border-left: 4px solid var(--good); }
+.feedback.bad { background: var(--bad-bg); color: var(--ink); border-left: 4px solid var(--bad); }
+
+button:disabled:not(.option) { opacity: .45; cursor: default; }
+
+.summary { margin-top: 20px; padding: 20px; background: var(--surface); border-radius: 12px; }
+.summary p { margin: 0; }
 
 .controls {
   display: flex;
@@ -161,6 +202,6 @@ input, select { font: inherit; font-size: 16px; padding: 8px; color: var(--ink);
   .site-header nav.open { display: block; }
   .site-header nav ul { flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 0; }
   h1 { font-size: 26px; }
-  .card { min-height: 220px; padding: 24px; font-size: 19px; }
+  .card { padding: 20px; font-size: 19px; }
   .controls button { flex: 1; }
 }
