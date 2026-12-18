@@ -4,7 +4,7 @@
 {% if cards %}
   <section class="deck" aria-labelledby="deck-title">
     <h1 id="deck-title">{{ title }}</h1>
-    <p class="hint">{{ cards | length }} questions written by {{ made_by }}</p>
+    <p class="hint">{{ subtitle }}</p>
     <p id="score" class="score">Score: 0 / 0</p>
 
     <article class="card">
@@ -31,16 +31,21 @@
 
     <div class="controls">
       <button id="shuffle" class="secondary" type="button">Shuffle</button>
-      <a href="{{ url_for('index') }}">Upload another PDF</a>
+      <a href="{{ url_for('index') }}">{{ 'Make a quiz from your PDF' if request.endpoint == 'sample' else 'Upload another PDF' }}</a>
     </div>
     <p class="hint">Tip: press 1 to 4 to choose an answer and the arrow keys to move.</p>
   </section>
   <script id="cards-data" type="application/json">{{ cards | tojson }}</script>
 
 {% else %}
-  <section class="intro">
-    <h1>Turn your course notes into flashcards</h1>
-    <p>Upload a lecture PDF and get 20 multiple-choice questions to test yourself with.</p>
+  <section class="intro hero">
+    <div>
+      <h1>Turn your course notes into flashcards</h1>
+      <p>Upload a lecture PDF and get 20 multiple-choice questions to test yourself with.</p>
+      <p><a class="button secondary" href="{{ url_for('sample') }}">No API key? Try a sample quiz</a></p>
+    </div>
+    <img src="{{ url_for('static', filename='images/study-cards.svg') }}" width="480" height="360"
+         alt="A lecture PDF with an arrow pointing to a multiple-choice question card, with answer B marked correct in green.">
   </section>
 
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
