@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}How it works · Study flashcards{% endblock %}
+
+{% block content %}
+<section class="intro">
+  <h1>How it works</h1>
+  <p>Study flashcards is a small study tool for university students. It turns lecture notes into cards you can test yourself with.</p>
+</section>
+
+<ol class="steps">
+  <li>
+    <h2>Upload your notes</h2>
+    <p>Choose a lecture PDF from your course and how many cards you want.</p>
+  </li>
+  <li>
+    <h2>Claude writes the questions</h2>
+    <p>The PDF is sent to Claude, an AI model by Anthropic, which picks out the key ideas, definitions and formulas and writes a question and a short answer for each.</p>
+  </li>
+  <li>
+    <h2>Revise with the cards</h2>
+    <p>Read the question, try to answer it, then flip the card to check. Shuffle the deck to test yourself in a new order.</p>
+  </li>
+</ol>
+
+<section class="notes">
+  <h2>Good to know</h2>
+  <ul>
+    <li>Your PDF and cards are not saved. Refreshing the page clears them.</li>
+    <li>AI can make mistakes, so check any answer that looks wrong against your notes.</li>
+    <li>Your dark or light theme choice is remembered in this browser.</li>
+  </ul>
+</section>
+{% endblock %}
