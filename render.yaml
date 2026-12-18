@@ -4,8 +4,14 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    # Claude can take over a minute on a long PDF, so allow a long request time.
+    # The AI can take over a minute on a long PDF, so allow a long request time.
     startCommand: gunicorn app:app --timeout 180
+    # All optional. Leave a key empty and visitors paste their own for that AI.
+    # If you fill one in, every visitor uses it and you pay for their cards.
     envVars:
       - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false
