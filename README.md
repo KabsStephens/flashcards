@@ -6,7 +6,8 @@ A small website for university students: upload a lecture PDF and an AI writes 2
 
 ## Features
 
-- Two pages, "Make cards" and "How it works", with a shared navigation bar
+- Sample quiz at `/sample` so anyone can try study mode without an API key
+- Three pages, "Make cards", "Sample quiz" and "How it works", with a shared navigation bar
 - Multiple-choice study mode: pick an answer, see if it's right with an explanation, keep score, then practise only the questions you missed
 - Choice of AI (Claude, OpenAI or Gemini), remembered in your browser; API keys are never saved
 - Dark/light theme, remembered in your browser
