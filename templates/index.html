@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study flashcards</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4f5f7; color: #1a1a1a;
+         max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  form { background: #fff; padding: 20px; border-radius: 12px; display: grid; gap: 12px; }
+  input, button { font-size: 16px; }
+  button { padding: 12px 18px; border: 0; border-radius: 8px; background: #0b5cff;
+           color: #fff; cursor: pointer; }
+  button.light { background: #e3e7ee; color: #1a1a1a; }
+  .error { background: #ffe5e5; color: #8a1010; padding: 12px; border-radius: 8px; }
+  .card { background: #fff; min-height: 240px; border-radius: 16px; padding: 28px;
+          display: flex; flex-direction: column; justify-content: center; text-align: center;
+          font-size: 20px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .card.answer { background: #eaf1ff; }
+  .label { font-size: 13px; color: #666; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; justify-content: space-between; align-items: center;
+         margin-top: 16px; }
+  #loading { display: none; color: #555; }
+</style>
+</head>
+<body>
+
+{% if cards %}
+  <h1>{{ title }}</h1>
+  <div id="card" class="card" onclick="flip()">
+    <div class="label" id="label"></div>
+    <div id="text"></div>
+  </div>
+  <div class="row">
+    <button class="light" onclick="move(-1)">Previous</button>
+    <span id="count"></span>
+    <button class="light" onclick="move(1)">Next</button>
+  </div>
+  <div class="row">
+    <button onclick="flip()">Flip card</button>
+    <a href="/">Upload another PDF</a>
+  </div>
+  <script>
+    const cards = {{ cards | tojson }};
+    let i = 0, showAnswer = false;
+    function show() {
+      const c = cards[i];
+      document.getElementById("text").textContent = showAnswer ? c.answer : c.question;
+      document.getElementById("label").textContent = showAnswer ? "Answer" : "Question";
+      document.getElementById("card").className = showAnswer ? "card answer" : "card";
+      document.getElementById("count").textContent = (i + 1) + " / " + cards.length;
+    }
+    function flip() { showAnswer = !showAnswer; show(); }
+    function move(step) { i = (i + step + cards.length) % cards.length; showAnswer = false; show(); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") move(1);
+      if (e.key === "ArrowLeft") move(-1);
+      if (e.key === " ") { e.preventDefault(); flip(); }
+    });
+    show();
+  </script>
+
+{% else %}
+  <h1>Study flashcards</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" onsubmit="document.getElementById('loading').style.display='block'">
+    <label>Course PDF <input type="file" name="pdf" accept=".pdf" required></label>
+    <label>Number of cards <input type="number" name="count" value="15" min="5" max="50"></label>
+    <button type="submit">Make flashcards</button>
+    <p id="loading">Reading your PDF and writing questions. This can take a minute...</p>
+  </form>
+{% endif %}
+
+</body>
+</html>
