@@ -2,7 +2,7 @@
 
 Each make_cards_* function takes the PDF bytes, the number of cards and an
 optional API key (None means "use the key set on the server"), and returns a
-list of {"question": ..., "answer": ...} dicts. Anything that goes wrong is
+list of {"question", "answer", "wrong_answers", "explanation"} dicts. Anything that goes wrong is
 raised as CardError with a message that is safe to show the user.
 """
 import base64
@@ -41,8 +41,10 @@ CARD_SCHEMA = {
                 "properties": {
                     "question": {"type": "string"},
                     "answer": {"type": "string"},
+                    "wrong_answers": {"type": "array", "items": {"type": "string"}},
+                    "explanation": {"type": "string"},
                 },
-                "required": ["question", "answer"],
+                "required": ["question", "answer", "wrong_answers", "explanation"],
                 "additionalProperties": False,
             },
         }
@@ -58,18 +60,33 @@ class CardError(Exception):
 
 def prompt(count):
     return (
-        f"These are my course notes. Write {count} flashcards to help me study "
-        "for an exam on them. Cover the most important ideas, definitions, "
-        "formulas and facts. Keep each question clear and each answer short "
-        "(one to three sentences)."
+        f"These are my course notes. Write {count} multiple-choice questions to "
+        "help me study for an exam on them. Cover the most important ideas, "
+        "definitions, formulas and facts.\n\n"
+        "For each question give:\n"
+        "- answer: the one correct answer\n"
+        "- wrong_answers: exactly 3 wrong answers that a student who hasn't "
+        "studied might believe. Make them similar in length and style to the "
+        "correct answer, so the right one doesn't stand out.\n"
+        "- explanation: one short sentence saying why the correct answer is right.\n\n"
+        "Keep every answer short (a few words to one sentence). Don't use "
+        "'all of the above' or 'none of the above'."
     )
 
 
 def parse_cards(text):
     try:
-        return json.loads(text)["cards"]
+        cards = json.loads(text)["cards"]
     except (TypeError, ValueError, KeyError):
         raise CardError("The AI's answer wasn't in the expected format. Please try again.")
+    # Keep only usable questions: a correct answer plus at least one wrong one.
+    cards = [c for c in cards if c.get("answer") and c.get("wrong_answers")]
+    for c in cards:
+        c["wrong_answers"] = [w for w in c["wrong_answers"] if w and w != c["answer"]][:3]
+    cards = [c for c in cards if c["wrong_answers"]]
+    if not cards:
+        raise CardError("The AI didn't return any usable questions. Please try again.")
+    return cards
 
 
 def server_has_key(provider):
