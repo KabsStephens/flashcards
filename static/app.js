@@ -20,9 +20,28 @@ themeButton.addEventListener("click", () => {
 });
 updateThemeButton();
 
-// Feature 3: upload form validation
+// Feature 3: choose an AI provider; the choice is remembered (the key never is)
 const form = document.getElementById("upload-form");
 if (form) {
+  const providerSelect = document.getElementById("provider");
+  const keyInput = document.getElementById("api_key");
+
+  function keyNeeded() {
+    return providerSelect.selectedOptions[0].dataset.ready !== "yes";
+  }
+  function updateProvider() {
+    document.getElementById("provider-name").textContent = providerSelect.selectedOptions[0].textContent;
+    document.getElementById("key-optional").hidden = keyNeeded();
+    try { localStorage.setItem("provider", providerSelect.value); } catch (e) {}
+  }
+  try {
+    const saved = localStorage.getItem("provider");
+    if (saved && providerSelect.querySelector(`option[value="${saved}"]`)) providerSelect.value = saved;
+  } catch (e) {}
+  providerSelect.addEventListener("change", () => { keyInput.value = ""; updateProvider(); });
+  updateProvider();
+
+  // Feature 4: upload form validation
   const formError = document.getElementById("form-error");
   form.addEventListener("submit", (event) => {
     const file = document.getElementById("pdf").files[0];
@@ -32,6 +51,7 @@ if (form) {
     else if (!file.name.toLowerCase().endsWith(".pdf")) message = "That file isn't a PDF.";
     else if (file.size > 30 * 1024 * 1024) message = "That PDF is bigger than 30 MB.";
     else if (!(count >= 5 && count <= 50)) message = "Choose between 5 and 50 cards.";
+    else if (keyNeeded() && !keyInput.value.trim()) message = `Please paste your ${providerSelect.selectedOptions[0].textContent} API key.`;
 
     if (message) {
       event.preventDefault();
@@ -45,7 +65,7 @@ if (form) {
   });
 }
 
-// Feature 4: flashcards with flip, next/previous and shuffle
+// Feature 5: flashcards with flip, next/previous and shuffle
 const data = document.getElementById("cards-data");
 if (data) {
   let cards = JSON.parse(data.textContent);

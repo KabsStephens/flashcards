@@ -4,6 +4,7 @@
 {% if cards %}
   <section class="deck" aria-labelledby="deck-title">
     <h1 id="deck-title">{{ title }}</h1>
+    <p class="hint">{{ cards | length }} cards written by {{ made_by }}</p>
 
     <article id="card" class="card" tabindex="0" aria-live="polite">
       <p class="label" id="card-label">Question</p>
@@ -36,6 +37,19 @@
     <div class="field">
       <label for="pdf">Course PDF (up to 30 MB)</label>
       <input id="pdf" type="file" name="pdf" accept=".pdf,application/pdf" required>
+    </div>
+    <div class="field">
+      <label for="provider">AI to use</label>
+      <select id="provider" name="provider">
+        {% for id, name in names.items() %}
+          <option value="{{ id }}" data-ready="{{ 'yes' if ready[id] else 'no' }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="api_key">Your <span id="provider-name">Claude</span> API key <span id="key-optional" hidden>(optional)</span></label>
+      <input id="api_key" type="password" name="api_key" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+      <p class="hint">Your key is only used to make this set of cards. It isn't saved anywhere.</p>
     </div>
     <div class="field">
       <label for="count">Number of cards (5 to 50)</label>

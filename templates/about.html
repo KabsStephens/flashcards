@@ -11,11 +11,11 @@
 <ol class="steps">
   <li>
     <h2>Upload your notes</h2>
-    <p>Choose a lecture PDF from your course and how many cards you want.</p>
+    <p>Choose a lecture PDF from your course, how many cards you want, and which AI to use: Claude, OpenAI or Gemini. Paste your own API key for that AI if the site asks for one.</p>
   </li>
   <li>
-    <h2>Claude writes the questions</h2>
-    <p>The PDF is sent to Claude, an AI model by Anthropic, which picks out the key ideas, definitions and formulas and writes a question and a short answer for each.</p>
+    <h2>The AI writes the questions</h2>
+    <p>The PDF is sent to the AI you chose, which picks out the key ideas, definitions and formulas and writes a question and a short answer for each.</p>
   </li>
   <li>
     <h2>Revise with the cards</h2>
@@ -26,9 +26,10 @@
 <section class="notes">
   <h2>Good to know</h2>
   <ul>
-    <li>Your PDF and cards are not saved. Refreshing the page clears them.</li>
+    <li>Your PDF, cards and API key are not saved. Refreshing the page clears them.</li>
+    <li>Get a key from <a href="https://console.anthropic.com">Claude Console</a>, <a href="https://platform.openai.com/api-keys">OpenAI Platform</a> or <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. Each provider charges you for what you use.</li>
     <li>AI can make mistakes, so check any answer that looks wrong against your notes.</li>
-    <li>Your dark or light theme choice is remembered in this browser.</li>
+    <li>Your theme and AI choice are remembered in this browser. Your key is not.</li>
   </ul>
 </section>
 {% endblock %}
