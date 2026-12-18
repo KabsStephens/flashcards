@@ -45,12 +45,10 @@ if (form) {
   const formError = document.getElementById("form-error");
   form.addEventListener("submit", (event) => {
     const file = document.getElementById("pdf").files[0];
-    const count = Number(document.getElementById("count").value);
     let message = "";
     if (!file) message = "Please choose a PDF file.";
     else if (!file.name.toLowerCase().endsWith(".pdf")) message = "That file isn't a PDF.";
     else if (file.size > 30 * 1024 * 1024) message = "That PDF is bigger than 30 MB.";
-    else if (!(count >= 5 && count <= 50)) message = "Choose between 5 and 50 cards.";
     else if (keyNeeded() && !keyInput.value.trim()) message = `Please paste your ${providerSelect.selectedOptions[0].textContent} API key.`;
 
     if (message) {

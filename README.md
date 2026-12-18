@@ -1,6 +1,6 @@
 # Study flashcards
 
-A small website for university students: upload a lecture PDF and an AI writes multiple-choice questions to test yourself with. It works with **Claude, OpenAI or Gemini**: visitors pick one and paste their own API key.
+A small website for university students: upload a lecture PDF and an AI writes 20 multiple-choice questions to test yourself with. It works with **Claude, OpenAI or Gemini**: visitors pick one and paste their own API key.
 
 **Live site:** _add your Render link here_
 

@@ -58,8 +58,8 @@ class CardError(Exception):
     pass
 
 
-def prompt(count):
-    return (
+def prompt(count, avoid=()):
+    text = (
         f"These are my course notes. Write {count} multiple-choice questions to "
         "help me study for an exam on them. Cover the most important ideas, "
         "definitions, formulas and facts.\n\n"
@@ -72,6 +72,10 @@ def prompt(count):
         "Keep every answer short (a few words to one sentence). Don't use "
         "'all of the above' or 'none of the above'."
     )
+    if avoid:
+        text += "\n\nI already have these questions, so write different ones:\n" + "\n".join(
+            f"- {q}" for q in avoid)
+    return text
 
 
 def parse_cards(text):
@@ -95,7 +99,7 @@ def server_has_key(provider):
 
 # ---------- Claude (Anthropic) ----------
 
-def make_cards_claude(pdf_bytes, count, api_key=None):
+def make_cards_claude(pdf_bytes, count, api_key=None, avoid=()):
     client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
     pdf_b64 = base64.standard_b64encode(pdf_bytes).decode("utf-8")
     try:
@@ -113,7 +117,7 @@ def make_cards_claude(pdf_bytes, count, api_key=None):
                 "content": [
                     {"type": "document",
                      "source": {"type": "base64", "media_type": "application/pdf", "data": pdf_b64}},
-                    {"type": "text", "text": prompt(count)},
+                    {"type": "text", "text": prompt(count, avoid)},
                 ],
             }],
         )
@@ -138,7 +142,7 @@ def make_cards_claude(pdf_bytes, count, api_key=None):
 
 # ---------- OpenAI ----------
 
-def make_cards_openai(pdf_bytes, count, api_key=None):
+def make_cards_openai(pdf_bytes, count, api_key=None, avoid=()):
     client = openai.OpenAI(api_key=api_key) if api_key else openai.OpenAI()
     pdf_b64 = base64.b64encode(pdf_bytes).decode("utf-8")
     try:
@@ -149,7 +153,7 @@ def make_cards_openai(pdf_bytes, count, api_key=None):
                 "content": [
                     {"type": "input_file", "filename": "notes.pdf",
                      "file_data": f"data:application/pdf;base64,{pdf_b64}"},
-                    {"type": "input_text", "text": prompt(count)},
+                    {"type": "input_text", "text": prompt(count, avoid)},
                 ],
             }],
             text={"format": {"type": "json_schema", "name": "flashcards",
@@ -175,14 +179,14 @@ def make_cards_openai(pdf_bytes, count, api_key=None):
 
 # ---------- Gemini (Google) ----------
 
-def make_cards_gemini(pdf_bytes, count, api_key=None):
+def make_cards_gemini(pdf_bytes, count, api_key=None, avoid=()):
     client = genai.Client(api_key=api_key) if api_key else genai.Client()
     try:
         response = client.models.generate_content(
             model=MODELS["gemini"],
             contents=[
                 genai.types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
-                prompt(count),
+                prompt(count, avoid),
             ],
             config=genai.types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -210,9 +214,35 @@ MAKERS = {
 }
 
 
-def make_cards(provider, pdf_bytes, count, api_key=None):
+QUESTIONS_PER_PDF = 20
+EXTRA_TRIES = 2  # times to ask again if the AI returns fewer usable questions
+
+
+def make_cards(provider, pdf_bytes, api_key=None, count=QUESTIONS_PER_PDF):
     if provider not in MAKERS:
         raise CardError("Please choose Claude, OpenAI or Gemini.")
     if not api_key and not server_has_key(provider):
         raise CardError(f"Please paste your {NAMES[provider]} API key.")
-    return MAKERS[provider](pdf_bytes, count, api_key)
+
+    make = MAKERS[provider]
+    cards = make(pdf_bytes, count, api_key)
+    for _ in range(EXTRA_TRIES):
+        cards = unique(cards)
+        if len(cards) >= count:
+            break
+        have = [c["question"] for c in cards]
+        try:
+            cards += make(pdf_bytes, count - len(cards), api_key, avoid=have)
+        except CardError:
+            break  # keep the questions we already have
+    return unique(cards)[:count]
+
+
+def unique(cards):
+    seen, result = set(), []
+    for c in cards:
+        key = c["question"].strip().lower()
+        if key not in seen:
+            seen.add(key)
+            result.append(c)
+    return result

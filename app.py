@@ -22,16 +22,11 @@ def index():
     if not pdf or not pdf.filename.lower().endswith(".pdf"):
         return upload_page("Please choose a PDF file.")
 
-    try:
-        count = max(5, min(int(request.form.get("count", 15)), 50))
-    except ValueError:
-        count = 15
-
     provider = request.form.get("provider", "claude")
     api_key = request.form.get("api_key", "").strip() or None  # used once, never saved
 
     try:
-        cards = make_cards(provider, pdf.read(), count, api_key)
+        cards = make_cards(provider, pdf.read(), api_key)
     except CardError as e:
         return upload_page(str(e))
     return render_template("index.html", cards=cards, title=pdf.filename,

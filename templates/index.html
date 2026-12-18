@@ -40,7 +40,7 @@
 {% else %}
   <section class="intro">
     <h1>Turn your course notes into flashcards</h1>
-    <p>Upload a lecture PDF and get multiple-choice questions to test yourself with.</p>
+    <p>Upload a lecture PDF and get 20 multiple-choice questions to test yourself with.</p>
   </section>
 
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -63,13 +63,9 @@
       <input id="api_key" type="password" name="api_key" autocomplete="off" spellcheck="false" placeholder="Paste your key">
       <p class="hint">Your key is only used to make this set of cards. It isn't saved anywhere.</p>
     </div>
-    <div class="field">
-      <label for="count">Number of cards (5 to 50)</label>
-      <input id="count" type="number" name="count" value="15" min="5" max="50" required>
-    </div>
     <p id="form-error" class="error" role="alert" hidden></p>
-    <button type="submit">Make flashcards</button>
-    <p id="loading" class="hint" hidden>Reading your PDF and writing questions. This can take a minute...</p>
+    <button type="submit">Make 20 questions</button>
+    <p id="loading" class="hint" hidden>Reading your PDF and writing 20 questions. This can take a minute or two...</p>
   </form>
 {% endif %}
 {% endblock %}
