@@ -17,6 +17,7 @@
   <nav id="site-nav" aria-label="Main">
     <ul>
       <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Make cards</a></li>
+      <li><a href="{{ url_for('sample') }}" {% if request.endpoint == 'sample' %}aria-current="page"{% endif %}>Sample quiz</a></li>
       <li><a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>How it works</a></li>
       <li><button id="theme-toggle" class="icon-btn" type="button">Dark mode</button></li>
     </ul>

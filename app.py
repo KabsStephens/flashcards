@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request
 
+import sample_quiz
 from providers import NAMES, CardError, make_cards, server_has_key
 
 app = Flask(__name__)
@@ -30,7 +31,15 @@ def index():
     except CardError as e:
         return upload_page(str(e))
     return render_template("index.html", cards=cards, title=pdf.filename,
-                           made_by=NAMES[provider], error=None)
+                           subtitle=f"{len(cards)} questions written by {NAMES[provider]}", error=None)
+
+
+@app.route("/sample")
+def sample():
+    # Lets anyone try study mode without an API key.
+    return render_template("index.html", cards=sample_quiz.CARDS, title=sample_quiz.TITLE,
+                           subtitle=f"{len(sample_quiz.CARDS)} sample questions. No API key needed.",
+                           error=None)
 
 
 @app.route("/about")
